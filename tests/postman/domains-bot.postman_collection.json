@@ -1,0 +1,123 @@
+{
+  "info": {
+    "name": "Domains Bot - Doma & Twitter Tests",
+    "_postman_id": "b9f6a2ee-5f19-41e0-b6e9-aaaa1111bbbb",
+    "description": "Collection to test Doma Subgraph & Poll API, Twitter posting, Telegram webhook, and local health endpoint.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": ["{{baseUrl}}"],
+          "path": ["health"]
+        }
+      }
+    },
+    {
+      "name": "Doma / Subgraph → Names",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": { "raw": "{{DOMA_SUBGRAPH_URL}}", "host": ["{{DOMA_SUBGRAPH_URL}}"] },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"query\": \"query Names($take: Int!, $skip: Int!, $tlds: [String!], $sortOrder: SortOrderType){ names(take:$take, skip:$skip, tlds:$tlds, sortOrder:$sortOrder){ items{ name tld statistics{views favorites} listings{ price currency{symbol} createdAt } offers{ price currency{symbol} createdAt } } total hasMore } }\",\n  \"variables\": { \"take\": 5, \"skip\": 0, \"tlds\": null, \"sortOrder\": \"DESC\" }\n}"
+        }
+      }
+    },
+    {
+      "name": "Doma / Poll API → Poll",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Api-Key", "value": "{{DOMA_API_KEY}}" }
+        ],
+        "url": {
+          "raw": "{{DOMA_POLL_API_URL}}",
+          "host": ["{{DOMA_POLL_API_URL}}"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"since\": null, \"finalizedOnly\": true }"
+        }
+      }
+    },
+    {
+      "name": "Doma / Poll API → Ack",
+      "request": {
+        "method": "POST",
+        "header": [
+          { "key": "Content-Type", "value": "application/json" },
+          { "key": "Api-Key", "value": "{{DOMA_API_KEY}}" }
+        ],
+        "url": {
+          "raw": "{{DOMA_POLL_API_URL}}/ack",
+          "host": ["{{DOMA_POLL_API_URL}}"],
+          "path": ["ack"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"eventIds\": [\"REPLACE_EVENT_ID_1\", \"REPLACE_EVENT_ID_2\"] }"
+        }
+      }
+    },
+    {
+      "name": "Twitter → Create Tweet (direct)",
+      "request": {
+        "auth": {
+          "type": "oauth1",
+          "oauth1": [
+            { "key": "consumerKey", "value": "{{X_APP_KEY}}", "type": "string" },
+            { "key": "consumerSecret", "value": "{{X_APP_SECRET}}", "type": "string" },
+            { "key": "token", "value": "{{X_ACCESS_TOKEN}}", "type": "string" },
+            { "key": "tokenSecret", "value": "{{X_ACCESS_SECRET}}", "type": "string" },
+            { "key": "signatureMethod", "value": "HMAC-SHA1", "type": "string" },
+            { "key": "addEmptyParamsToSign", "value": true, "type": "boolean" }
+          ]
+        },
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": { "raw": "https://api.twitter.com/2/tweets", "host": ["api","twitter","com"], "path": ["2","tweets"] },
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"text\": \"Test tweet from Postman — hello from Domains Bot setup!\" }"
+        },
+        "description": "Direct post to Twitter v2 create tweet. Use only to verify credentials; normal posting is done by the worker."
+      }
+    },
+    {
+      "name": "Telegram → setWebhook",
+      "request": {
+        "method": "GET",
+        "url": {
+          "raw": "https://api.telegram.org/bot{{TELEGRAM_BOT_TOKEN}}/setWebhook?url={{PUBLIC_URL}}/tg/{{TELEGRAM_WEBHOOK_SECRET}}",
+          "host": ["api","telegram","org"],
+          "path": ["bot{{TELEGRAM_BOT_TOKEN}}","setWebhook"],
+          "query": [{ "key": "url", "value": "{{PUBLIC_URL}}/tg/{{TELEGRAM_WEBHOOK_SECRET}}" }]
+        }
+      }
+    },
+    {
+      "name": "Telegram → sendMessage",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "url": {
+          "raw": "https://api.telegram.org/bot{{TELEGRAM_BOT_TOKEN}}/sendMessage",
+          "host": ["api","telegram","org"],
+          "path": ["bot{{TELEGRAM_BOT_TOKEN}}","sendMessage"]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"chat_id\": \"REPLACE_CHAT_ID_OR_@CHANNEL\", \"text\": \"Hello from Domains Bot Postman test!\" }"
+        }
+      }
+    }
+  ]
+}

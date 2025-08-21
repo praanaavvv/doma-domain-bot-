@@ -1,0 +1,39 @@
+datasource db {
+  provider = "sqlite"
+  // Local dev default: file:./prisma/dev.db
+  // Docker prod:       file:/app/data/dev.db
+  url      = env("DATABASE_URL")
+}
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+model User {
+  id            String  @id @default(cuid())
+  telegramId    String? @unique
+  twitterUserId String?
+  createdAt     DateTime @default(now())
+  prefs         UserPrefs?
+  subscriptions Subscription[]
+}
+
+model UserPrefs {
+  id             String  @id @default(cuid())
+  userId         String  @unique
+  minScore       Int     @default(60)
+  includeTLDs    String?
+  excludeTLDs    String?
+  postToTwitter  Boolean @default(true)
+  postToTelegram Boolean @default(true)
+  user           User    @relation(fields: [userId], references: [id])
+}
+
+model Subscription {
+  id        String   @id @default(cuid())
+  userId    String
+  channel   String
+  type      String
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id])
+}
